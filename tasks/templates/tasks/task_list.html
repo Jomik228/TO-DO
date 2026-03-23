@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block content %}
+
+<h1 class="mb-4">Мои задачи</h1>
+
+<!-- Фильтры -->
+<div class="btn-group mb-3">
+  <a href="?filter=all" class="btn btn{% if filter_mode == 'all' %}-primary{% else %}-outline-primary{% endif %}">Все</a>
+  <a href="?filter=pending" class="btn btn{% if filter_mode == 'pending' %}-primary{% else %}-outline-primary{% endif %}">Невыполненные</a>
+  <a href="?filter=done" class="btn btn{% if filter_mode == 'done' %}-primary{% else %}-outline-primary{% endif %}">Выполненные</a>
+</div>
+
+<a class="btn btn-success mb-3" href="{% url 'tasks:task_create' %}">➕ Создать задачу</a>
+
+<!-- Список задач -->
+<ul class="list-group">
+  {% for task in tasks %}
+    <li class="list-group-item 
+        {% if task.is_done %}list-group-item-secondary text-decoration-line-through
+        {% elif task.due_date and task.due_date < today %}list-group-item-danger bg-opacity-25
+        {% endif %}">
+      
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <!-- Кнопка выполнения -->
+          <form action="{% url 'tasks:task_toggle' task.pk %}" method="post" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm {% if task.is_done %}btn-success{% else %}btn-outline-secondary{% endif %}">
+              {% if task.is_done %}✔{% else %}○{% endif %}
+            </button>
+          </form>
+
+          <!-- Название задачи -->
+          <strong>{{ task.title }}</strong>
+
+          <!-- Дата выполнения -->
+          {% if task.due_date %}
+            <small class="text-muted">(до {{ task.due_date|date:"d.m.Y" }})</small>
+          {% endif %}
+        </div>
+
+        <!-- Кнопки действий -->
+        <div>
+          <a href="{% url 'tasks:task_edit' task.pk %}" class="btn btn-sm btn-outline-primary" title="Редактировать">✏</a>
+          <a href="{% url 'tasks:task_delete' task.pk %}" class="btn btn-sm btn-outline-danger" title="Удалить">🗑</a>
+        </div>
+      </div>
+
+      <!-- Описание -->
+      {% if task.description %}
+        <div class="mt-2 text-muted" style="margin-left: 35px;">
+          {{ task.description }}
+        </div>
+      {% endif %}
+    </li>
+  {% empty %}
+    <li class="list-group-item text-muted">Задач нет</li>
+  {% endfor %}
+</ul>
+
+{% endblock %}
